@@ -87,3 +87,13 @@ $$;
 
 revoke execute on function public.record_student_link(text, text, text) from public, anon, authenticated;
 grant execute on function public.record_student_link(text, text, text) to service_role;
+
+-- Added Dec 7: failed sign-in attempts, for the login lockout. Server-only.
+create table if not exists public.login_attempts (
+  id  bigint generated always as identity primary key,
+  ip  text not null,
+  at  timestamptz not null default now()
+);
+create index if not exists login_attempts_ip_at on public.login_attempts (ip, at);
+alter table public.login_attempts enable row level security;
+revoke all on public.login_attempts from anon, authenticated;
